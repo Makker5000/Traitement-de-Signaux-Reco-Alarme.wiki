@@ -1,0 +1,1 @@
+*Il s'agit ici de la séparation / du filtrage de la séquence sonore gardé afin d'éliminer un maximum les bruits parasites.*
