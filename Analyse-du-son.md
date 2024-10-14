@@ -1,0 +1,1 @@
+*Il s'agit de l'inspection du son et de la recherche d'une séquence sonore de la même durée que notre signal de référence (alarme Hypo ou Hyper pure sauvegardé dans le programme ou un dossier accessible au programme).*
