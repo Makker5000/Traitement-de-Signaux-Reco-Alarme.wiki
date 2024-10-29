@@ -1,1 +1,0 @@
-*Il s'agit ici de la parie du programme qui va comparé les caractéristique du signal gardé avec un signal de référence (pure) qui correspondrait au signal de l'alarme pour une crise d'hypo ou d'hyper. Cette comparaison se baserait sur un taux de similarité entre les 2 signaux.*
