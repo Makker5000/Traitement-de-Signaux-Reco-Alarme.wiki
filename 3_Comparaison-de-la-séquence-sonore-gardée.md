@@ -20,6 +20,14 @@ La similitude cosinus mesure l’angle entre deux vecteurs. Si les spectres ont 
 - Calcul pratique : En représentant chaque spectre sous forme de vecteurs, le produit scalaire entre les deux spectres est calculé puis divisé par la norme des deux spectres. Le résultat est un score entre -1 et 1, où 1 signifie que les vecteurs sont identiques en orientation.
 - Limitation : Comme pour la distance euclidienne, cette méthode ignore aussi l'ordre des motifs.
 
+#### MFCC (Mel-Frequency Cepstral Coefficients)
+
+#### STFT (Short-Time Fourier Transform)
+
+#### DTW (Dynamic Time Warping)
+
+#### CQT (Constant-Q transform)
+
 ### Comment Améliorer la Fiabilité et l’Efficacité du Programme
 Étant donné que tes alarmes hypo et hyper ont les mêmes fréquences mais un ordre de notes différent, tu pourrais essayer les techniques suivantes pour améliorer la précision de la comparaison :
 
