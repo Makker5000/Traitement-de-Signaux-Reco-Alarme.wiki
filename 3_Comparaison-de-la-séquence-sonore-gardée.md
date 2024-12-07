@@ -21,7 +21,49 @@ La similitude cosinus mesure l’angle entre deux vecteurs. Si les spectres ont 
 
 ### Similitude Spectrogramme
 On va se baser sur la continuité et l'enchainement des différentes fréquences plutôt que les amplitudes et les fréquences en communs.
-Ici on va venir comparer les Spectrogramme et se baser sur l'enchainement de "notes" dans le temps par le biais de Transformée de Fourrier à court terme (STFT (Short-Time Fourier Transform)).
+Ici on va venir comparer les Spectrogramme et se baser sur l'enchainement de "notes" dans le temps par le biais de Transformée de Fourrier à court terme (STFT (Short-Time Fourier Transform)) et de la fonction `numpy.diff()`.
+
+La fonction `numpy.diff()` calcule la différence discrète entre les éléments consécutifs d'un tableau. Lorsqu'elle est appliquée à un tableau contenant les fréquences dominantes de chaque fenêtre d'un spectrogramme, elle retourne un tableau qui contient les variations de fréquence entre ces fenêtres.
+
+#### Concrètement :
+1. Si le tableau d'entrée représente une séquence de fréquences `𝑓=[𝑓1,𝑓2,𝑓3,…,𝑓𝑛]`, alors la sortie sera un tableau contenant :
+
+  `diff(𝑓)=[𝑓2−𝑓1,𝑓3−𝑓2,…,𝑓𝑛−𝑓𝑛−1]`
+
+2. Ce tableau résultant indique les variations de fréquence d'une fenêtre à l'autre :
+
+ - Un élément positif `(𝑓𝑖+1−𝑓𝑖>0)` signifie que la fréquence est montante (augmentation).
+ - Un élément négatif `(𝑓𝑖+1−𝑓𝑖<0)` signifie que la fréquence est descendante (diminution).
+ - Un élément nul `(𝑓𝑖+1−𝑓𝑖=0)` signifie que la fréquence est stable.
+
+## Fonctionnement du Programme
+
+1. Tout démarre de la fonction `runComparison()` qui va d'abord chargé les fichiers audio de **références** en les faisant passé dans la fonction `process()`. Cette fonction qui va les rééchantillonner à une fréquence de 44100Hz pour ne pas avoir des problèmes de comparaison avec les sons de Test et qui va également appliqué plusieurs filtres de "nettoyage".
+
+2. Ensuite les sons de **références** vont passer dans la fonction `extraire_son_hyper_hypo()` qui va venir extraire le son de l'alarme parmi tout le signal audio selon les critères d'une alarme type définis par nos soins.
+
+3. Une vérification du taux d'échantillonnage est alors faite entre nos alarmes de **références**, qui ont été traitées, et notre son de **Test**. Cette étape est crucial car cela nous permet de comparer des signaux sur base d'une échelle de référence commune au deux signaux. Si nous ne vérifions pas et ne rééchantillonnons pas nos signaux à une même fréquence il est fort probable que tout nos traitement de comparaisons soient faux. Vérifier que les signaux ont le même taux d'échantillonnage est crucial avant de les traiter, car le taux d'échantillonnage détermine la façon dont un signal analogique a été discrétisé pour devenir un signal numérique. 
+ - Le taux d'échantillonnage (`𝑓𝑠`) détermine le nombre de points échantillonnés par seconde.
+ - Si les signaux n'ont pas le même `𝑓𝑠`, leurs échantillons ne représentent pas les mêmes instants temporels, ce qui rend leur comparaison ou leur combinaison incohérente.
+ - Exemple : un signal échantillonné à 44.1kHz (CD audio) aura 44100 échantillons par seconde, alors qu'un signal à 48kHz aura 48000. Si tu compares directement, tu compares des instants décalés.
+
+4. Ensuite nous calculons les Transformées de Fourrier sur les sons d'alarmes de références et celui testé avec la fonction `compute_fft()`. Nous passons en paramètre un nombre de points `n_points` qui correspond à la longueur de chaque résultat de Transformée de Fourrier afin de s'assurer d'avoir les mêmes longueurs à comparer.
+
+5. Pour palier au problème de sons potentiellement "pitché" ("augmenté" ou "diminuer" en fréquence pour chacune des fréquences de notre signal, exemple un son "pitché" d'un demi ton vers le haut on aura un son plus qui sonne plus "aigus" à l'oreille), nous passons le son **Testé** dans la fonction `align_spectra()` qui va alors réaligner le spectre fréquentiel de ce signal sur les spectres des alarmes de **références**. (Un signal "pitché" n'a pas le même spectre fréquentiel que le signal de base)
+
+6. Nous calculons les scores de similarités du signal **Testé** au niveau fréquentiel (fonction de **Corrélation croisée**, **Distance Euclidienne** et  
+**Similitude Cosinus**).
+
+7. Nous calculons les Spectrogrammes des différentes alarmes avec un ajustement dynamique via la fonction `compute_spectrogram()`.
+
+8. Nous calculons ensuite les scores de similarité du Spectrogramme du signal **Testé** avec nos alarmes de références via la fonction `compare_spectrograms()`.
+
+9. Sur base de tout ces scores nous appelons la fonction `determine_alarm_type()` qui va venir déterminé de quel type d'alarme il s'agit, si s'en est une.
+
+10. Nous affichons ensuite les résultat en les passant à notre fonction d'affichage `generate_alarm_image()`.
+
+
+---
 
 ## Comment Améliorer la Fiabilité et l’Efficacité du Programme
 ```
