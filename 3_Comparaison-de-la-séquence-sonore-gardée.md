@@ -1,34 +1,77 @@
 *Il s'agit ici de la partie du programme qui va comparer les caractéristiques du signal gardé avec un signal de référence (pure) qui correspondrait au signal de l'alarme pour une crise d'hypo ou d'hyper. Cette comparaison se baserait sur un taux de similarité entre les 2 signaux.*
 
-## Explication V1 : 
-### Explication des Méthodes de Comparaison
-#### Corrélation croisée
+## Explication des Méthodes de Comparaison utilisées
+### Corrélation croisée
 La corrélation croisée compare deux signaux pour évaluer leur degré de similitude en fonction de décalages temporels. Elle mesure dans quelle mesure un signal est "corrélé" avec un autre, c’est-à-dire combien de fois ils partagent des patterns similaires, mais sans être nécessairement parfaitement synchrones. Cette technique aide à reconnaître des séquences de fréquences similaires même si elles ne sont pas parfaitement alignées.
 
 - Calcul pratique : La corrélation croisée consiste à faire glisser le signal testé le long du signal de référence et à multiplier les points correspondant dans chaque position. Plus la somme des produits est élevée, plus les signaux sont similaires.
 - Limitation : Cela ne différencie pas l’ordre des notes (par exemple, deux séquences de notes similaires, mais jouées dans un ordre différent peuvent avoir une forte corrélation).
 
-#### Distance Euclidienne
+### Distance Euclidienne
 La distance euclidienne est une mesure de la différence entre deux signaux, calculée en prenant la racine carrée de la somme des carrés des différences entre chaque point des deux signaux.
 
 - Calcul pratique : Si on représente les spectres comme des vecteurs, alors la distance euclidienne mesure la distance droite entre les points de chaque vecteur dans l'espace des fréquences.
 - Limitation : Elle est très sensible aux petites différences entre les signaux, donc même un bruit mineur peut affecter ce score, et cela ne prend pas en compte les structures ou motifs.
 
-#### Similitude Cosinus
+### Similitude Cosinus
 La similitude cosinus mesure l’angle entre deux vecteurs. Si les spectres ont une forme similaire mais des valeurs d'amplitude différentes, cette méthode peut encore donner un score de similarité élevé, car elle compare les "formes" plutôt que les amplitudes.
 
 - Calcul pratique : En représentant chaque spectre sous forme de vecteurs, le produit scalaire entre les deux spectres est calculé puis divisé par la norme des deux spectres. Le résultat est un score entre -1 et 1, où 1 signifie que les vecteurs sont identiques en orientation.
 - Limitation : Comme pour la distance euclidienne, cette méthode ignore aussi l'ordre des motifs.
 
-#### MFCC (Mel-Frequency Cepstral Coefficients)
+### Similitude Spectrogramme
+On va se baser sur la continuité et l'enchainement des différentes fréquences plutôt que les amplitudes et les fréquences en communs.
+Ici on va venir comparer les Spectrogramme et se baser sur l'enchainement de "notes" dans le temps par le biais de Transformée de Fourrier à court terme (STFT (Short-Time Fourier Transform)).
 
-#### STFT (Short-Time Fourier Transform)
+## Comment Améliorer la Fiabilité et l’Efficacité du Programme
+```
+### MFCC (Mel-Frequency Cepstral Coefficients)
+### CQT (Constant-Q transform)
+### DTW (Dynamic Time Warping)
+Le Dynamic Time Warping (DTW) est une méthode utilisée pour mesurer la similarité entre deux séries temporelles (ou signaux 1D) qui peuvent différer en vitesse ou en échelle temporelle. Elle est couramment employée dans le traitement du signal, notamment pour la reconnaissance vocale, l'analyse de données biométriques, ou tout autre domaine où il est nécessaire de comparer des séquences temporelles.
 
-#### DTW (Dynamic Time Warping)
+#### Concept Principal
+Le DTW cherche à aligner deux séries temporelles en minimisant une mesure de dissimilarité entre elles. Contrairement à une simple comparaison point à point (comme la distance Euclidienne), le DTW autorise des décalages non linéaires dans l’axe temporel, permettant ainsi de comparer deux signaux qui ont des variations locales dans leur rythme ou leur vitesse.
 
-#### CQT (Constant-Q transform)
+#### Étapes Clés du DTW
+1. Représentation des Signaux : Les deux signaux sont représentés comme des séquences de points dans un espace unidimensionnel :
 
-### Comment Améliorer la Fiabilité et l’Efficacité du Programme
+𝐴=[𝑎1,𝑎2,…,𝑎𝑛] et 𝐵=[𝑏1,𝑏2,…,𝑏𝑚] où 𝐴 et 𝐵 peuvent avoir des longueurs différentes (𝑛≠𝑚).
+
+2. Construction d’une Matrice de Distance : Une matrice 𝐷 de dimensions 𝑛×𝑚 est créée, où chaque élément 𝐷(𝑖,𝑗) représente une mesure de dissimilarité (souvent la distance Euclidienne au carré) entre les points 𝑎𝑖 et 𝑏𝑗 :
+
+𝐷(𝑖,𝑗)=(𝑎𝑖−𝑏𝑗)^2
+ 
+3. Définition d’un Alignement : Un chemin dans la matrice 𝐷 (appelé warp path) est une suite de points connectés qui relie 𝐷(1,1) à 𝐷(𝑛,𝑚), correspondant à un alignement entre 𝐴 et 𝐵. Chaque point dans le chemin indique quelle paire de points 𝑎𝑖 et 𝑏𝑗 est alignée.
+
+4. Recherche du Chemin Optimal : Le chemin optimal minimise la somme des distances accumulées tout en respectant des contraintes :
+
+ - Monotonicité : Le chemin ne peut pas reculer (il avance dans les indices de 𝐴 et 𝐵).
+ - Continuité : Le chemin avance par des pas unitaires ou diagonaux.
+ - Limites : Le chemin commence au coin supérieur gauche (𝐷(1,1)) et se termine au coin inférieur droit (𝐷(𝑛,𝑚)). 
+La fonction de coût accumulé 𝐶(𝑖,𝑗) pour atteindre 𝐷(𝑖,𝑗) est définie par :
+
+𝐶(𝑖,𝑗)=𝐷(𝑖,𝑗)+min⁡(𝐶(𝑖−1,𝑗),𝐶(𝑖,𝑗−1),𝐶(𝑖−1,𝑗−1)) où 𝐶(0,0)=0.
+
+5. Retour du Résultat : Le score final est la valeur minimale dans la matrice 𝐶(𝑛,𝑚), et le chemin correspondant donne l’alignement optimal.
+
+#### Exemple d’Application
+Supposons que deux signaux représentent la même phrase dite à des vitesses différentes. Sans DTW, une comparaison directe pourrait montrer une grande dissimilarité. Avec DTW, les parties correspondant à des syllabes similaires sont alignées, compensant les différences de vitesse.
+
+#### Avantages
+ - Permet de comparer des signaux avec des variations temporelles.
+ - Robuste aux distorsions locales dans les séries temporelles.
+#### Limites
+ - Complexité calculatoire relativement élevée (𝑂(𝑛×𝑚)).
+ - Sensible au bruit et aux différences d’amplitude (requiert souvent une normalisation préalable).
+
+#### Applications Pratiques
+ - Reconnaissance vocale (aligner une prononciation avec un modèle).
+ - Analyse biométrique (alignement de séquences cardiaques ou EEG).
+ - Analyse de mouvements (suivi de trajectoires similaires dans la robotique).
+
+---
+
 Étant donné que tes alarmes hypo et hyper ont les mêmes fréquences mais un ordre de notes différent, tu pourrais essayer les techniques suivantes pour améliorer la précision de la comparaison :
 
 1. Analyse des Séquences Temporelles
@@ -50,4 +93,4 @@ Si certaines fréquences sont plus spécifiques aux alarmes hypo ou hyper, tu po
 4. Classifier avec un Modèle d'Apprentissage Automatique
 Si tu as accès à un ensemble de données étiquetées, un modèle de classification pourrait t’aider à distinguer les alarmes de façon plus précise, même avec des petites différences. Un simple SVM (Support Vector Machine) ou un modèle KNN (k-nearest neighbors) pourrait être efficace ici.
 
-Cela nécessiterait d'extraire des caractéristiques audio (par exemple, les coefficients cepstraux MFCC, qui capturent bien les structures sonores) pour chaque alarme, et de les utiliser pour entraîner un modèle de classification.
+Cela nécessiterait d'extraire des caractéristiques audio (par exemple, les coefficients cepstraux MFCC, qui capturent bien les structures sonores) pour chaque alarme, et de les utiliser pour entraîner un modèle de classification.```
