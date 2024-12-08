@@ -1,3 +1,4 @@
+_**`DISCLAIMER : Ce texte a été retravaillé et structuré avec de l'IA (ChatGPT)`**_
 # Chaîne de traitement audio avec FFT et filtrage passe-bande
 
 Cette partie implémente une chaîne complète de traitement audio combinant **ré-échantillonnage**, **Transformée de Fourier rapide (FFT)**, et **filtres passe-bande** pour analyser et manipuler des signaux audio.
@@ -38,14 +39,22 @@ Ré-échantillonne un fichier audio pour harmoniser sa fréquence d'échantillon
   - `file_path` : Chemin vers le fichier audio.
   - `target_fs` : Fréquence d'échantillonnage cible (par défaut : 44 100 Hz).
 - **Processus** :
-  - Charge le fichier avec `soundfile.read`.
-  - Si stéréo, convertit en mono (moyenne des canaux).
-  - Utilise `scipy.signal.resample_poly` pour ré-échantillonner en fonction des ratios calculés.
+  1. **Chargement du fichier** :
+     - Le fichier est chargé avec `soundfile.read`. 
+     - Si le signal est stéréo, il est converti en mono (moyenne des canaux).
+
+  2. **Calcul des ratios d'échantillonnage** :
+     - Le ratio entre la fréquence d'origine (`original_fs`) et la fréquence cible (`target_fs`) est simplifié en utilisant leur PGCD, générant deux facteurs : `up` (suréchantillonnage) et `down` (décimation).
+
+  3. **Application du filtre polyphasé** :
+     - Utilise `scipy.signal.resample_poly` pour interpoler ou décimer le signal tout en appliquant un **filtre passe-bas**. 
+     - Ce filtre polyphasé optimise le traitement en divisant le filtre en plusieurs sous-filtres (phases) et en limitant les calculs inutiles, notamment lors de la décimation.
+
 - **Sorties** :
   - Fréquence cible et signal ré-échantillonné.
 
 **Concept clé :**
-Le ré-échantillonnage est essentiel pour standardiser les fichiers audio avant leur traitement, notamment dans les pipelines de machine learning.
+Le ré-échantillonnage avec un **filtre polyphasé** garantit une conversion efficace et précise de la fréquence d'échantillonnage. Cela permet de standardiser les fichiers audio pour un traitement cohérent tout en évitant les artefacts tels que l'aliasing.
 
 ---
 
@@ -112,4 +121,4 @@ Créer une chaîne complète de traitement audio comprenant le ré-échantillonn
 
 ## Conclusion
 
-Cette partie du code est conçu pour **prétraiter** un fichier audio avant une analyse plus poussée. Il standardise le signal, élimine le bruit, et isole des fréquences spécifiques pour faciliter l'extraction d'informations pertinentes.
+Cette partie du code est conçue pour **prétraiter** un fichier audio avant une analyse plus poussée. Il standardise le signal, élimine le bruit, et isole des fréquences spécifiques pour faciliter l'extraction d'informations pertinentes.
