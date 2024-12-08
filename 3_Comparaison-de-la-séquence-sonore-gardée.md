@@ -1,4 +1,4 @@
-*Il s'agit ici de la partie du programme qui va comparer les caractéristiques du signal gardé avec un signal de référence (pure) qui correspondrait au signal de l'alarme pour une crise d'hypo ou d'hyper. Cette comparaison se baserait sur un taux de similarité entre les 2 signaux.*
+*Il s'agit ici de la partie du programme qui va comparer les caractéristiques du signal gardé avec un signal de référence (pure) qui correspondrait au signal de l'alarme pour une crise d'hypo ou d'hyper. Cette comparaison se baserait sur des taux de similarité entre les 2 signaux.*
 
 ## Explication des Méthodes de Comparaison utilisées
 ### Corrélation croisée
@@ -49,16 +49,15 @@ La fonction `numpy.diff()` calcule la différence discrète entre les éléments
 
 4. Ensuite nous calculons les Transformées de Fourrier sur les sons d'alarmes de références et celui testé avec la fonction `compute_fft()`. Nous passons en paramètre un nombre de points `n_points` qui correspond à la longueur de chaque résultat de Transformée de Fourrier afin de s'assurer d'avoir les mêmes longueurs à comparer.
 
-5. Pour palier au problème de sons potentiellement "pitché" ("augmenté" ou "diminuer" en fréquence pour chacune des fréquences de notre signal, exemple un son "pitché" d'un demi ton vers le haut on aura un son plus qui sonne plus "aigus" à l'oreille), nous passons le son **Testé** dans la fonction `align_spectra()` qui va alors réaligner le spectre fréquentiel de ce signal sur les spectres des alarmes de **références**. (Un signal "pitché" n'a pas le même spectre fréquentiel que le signal de base)
+5. Pour palier au problème de sons potentiellement "pitché" ("augmenté" ou "diminuer" en fréquence pour chacune des fréquences de notre signal. Exemple:  un son "pitché" d'un demi ton vers le haut aura un son qui sonne plus "aigus" à l'oreille), nous passons le son **Testé** dans la fonction `align_spectra()` qui va alors réaligner le spectre fréquentiel de ce signal sur les spectres des alarmes de **références**. (Un signal "pitché" n'a pas le même spectre fréquentiel que le signal de base)
 
-6. Nous calculons les scores de similarités du signal **Testé** au niveau fréquentiel (fonction de **Corrélation croisée**, **Distance Euclidienne** et  
-**Similitude Cosinus**).
+6. Nous calculons les scores de similarités du signal **Testé** au niveau fréquentiel via la fonction `calculate_similarity()` qui va évaluer les similarités sur base de plusieurs métriques (**Corrélation croisée**, **Distance Euclidienne** et **Similitude Cosinus** mentionné plus haut).
 
-7. Nous calculons les Spectrogrammes des différentes alarmes avec un ajustement dynamique via la fonction `compute_spectrogram()`.
+7. Nous calculons les Spectrogrammes des différentes alarmes avec un ajustement dynamique via la fonction `compute_spectrogram()`. Cela nous permet d'obtenir les Spectrogrammes des différents sons mis sur une même échelle logarithmique en `dB`.
 
-8. Nous calculons ensuite les scores de similarité du Spectrogramme du signal **Testé** avec nos alarmes de références via la fonction `compare_spectrograms()`.
+8. Nous calculons ensuite les scores de similarité du Spectrogramme du signal **Testé** avec nos alarmes de **références** via la fonction `compare_spectrograms()`. Cette fonction va normaliser les Spectrogrammes d'entrées et faire une **Corrélation Croisée** sur leurs versions aplatie (vecteurs unidimensionnels).
 
-9. Sur base de tout ces scores nous appelons la fonction `determine_alarm_type()` qui va venir déterminé de quel type d'alarme il s'agit, si s'en est une.
+9. Sur base de tout ces scores nous appelons la fonction `determine_alarm_type()` qui va venir déterminé de quel type d'alarme il s'agit, si s'en est une. Cette fonction va venir appliquer un petit filtre sur le signal en entrée afin de sélectionner une plage de fréquences correspondant à celles de nos alarmes. Pour chaque tranche temporelle de la STFT (chaque fenêtre de notre Spectrogramme) on va retenir la fréquence dominante qu'on ajoute dans un tableau. Ensuite nous passons notre tableau dans la fonction `numpy.diff()` (dont le fonctionnement est expliqué plus haut) et pour finir nous déterminons sur base de tous ces résultats de quel type d'alarme il s'agit.
 
 10. Nous affichons ensuite les résultat en les passant à notre fonction d'affichage `generate_alarm_image()`.
 
